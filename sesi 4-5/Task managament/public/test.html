@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Todo API Tester</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .section { background: #f5f5f5; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        input, select, button { padding: 10px; margin: 5px; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #4CAF50; color: white; border: none; cursor: pointer; }
+        button:hover { background: #45a049; }
+        .response { background: white; padding: 10px; margin-top: 10px; border-radius: 4px; font-family: monospace; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>📝 Todo API Tester</h1>
+    
+    <!-- CREATE TODO -->
+    <div class="section">
+        <h2>➕ Create Todo</h2>
+        <input type="text" id="title" placeholder="Title" required>
+        <input type="text" id="description" placeholder="Description (optional)">
+        <select id="priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+        </select>
+        <button onclick="createTodo()">Create Todo</button>
+        <div id="createResponse" class="response"></div>
+    </div>
+    
+    <!-- GET ALL TODOS -->
+    <div class="section">
+        <h2>📋 Get All Todos</h2>
+        <button onclick="getTodos()">Get All Todos</button>
+        <div id="todosResponse" class="response"></div>
+    </div>
+    
+    <!-- GET SINGLE TODO -->
+    <div class="section">
+        <h2>🔍 Get Todo by ID</h2>
+        <input type="text" id="todoId" placeholder="Todo ID">
+        <button onclick="getTodo()">Get Todo</button>
+        <div id="singleTodoResponse" class="response"></div>
+    </div>
+    
+    <!-- UPDATE TODO -->
+    <div class="section">
+        <h2>✏️ Update Todo</h2>
+        <input type="text" id="updateId" placeholder="Todo ID to update">
+        <input type="text" id="updateTitle" placeholder="New Title">
+        <input type="text" id="updateDesc" placeholder="New Description">
+        <select id="updatePriority">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+        </select>
+        <button onclick="updateTodo()">Update Todo</button>
+        <div id="updateResponse" class="response"></div>
+    </div>
+    
+    <!-- DELETE TODO -->
+    <div class="section">
+        <h2>🗑️ Delete Todo</h2>
+        <input type="text" id="deleteId" placeholder="Todo ID to delete">
+        <button onclick="deleteTodo()">Delete Todo</button>
+        <div id="deleteResponse" class="response"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost/task-management/public/api/todos';
+        
+        function displayResponse(elementId, data) {
+            document.getElementById(elementId).textContent = 
+                JSON.stringify(data, null, 2);
+        }
+        
+        async function getTodos() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                displayResponse('todosResponse', data);
+            } catch (error) {
+                displayResponse('todosResponse', { error: error.message });
+            }
+        }
+        
+        async function createTodo() {
+            const todo = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                priority: document.getElementById('priority').value
+            };
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(todo)
+                });
+                const data = await response.json();
+                displayResponse('createResponse', data);
+                if (data.success) {
+                    document.getElementById('title').value = '';
+                    document.getElementById('description').value = '';
+                }
+            } catch (error) {
+                displayResponse('createResponse', { error: error.message });
+            }
+        }
+        
+        async function getTodo() {
+            const id = document.getElementById('todoId').value;
+            if (!id) return alert('Please enter Todo ID');
+            
+            try {
+                const response = await fetch(`${API_URL}/${id}`);
+                const data = await response.json();
+                displayResponse('singleTodoResponse', data);
+            } catch (error) {
+                displayResponse('singleTodoResponse', { error: error.message });
+            }
+        }
+        
+        async function updateTodo() {
+            const id = document.getElementById('updateId').value;
+            if (!id) return alert('Please enter Todo ID');
+            
+            const todo = {
+                title: document.getElementById('updateTitle').value,
+                description: document.getElementById('updateDesc').value,
+                priority: document.getElementById('updatePriority').value
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(todo)
+                });
+                const data = await response.json();
+                displayResponse('updateResponse', data);
+            } catch (error) {
+                displayResponse('updateResponse', { error: error.message });
+            }
+        }
+        
+        async function deleteTodo() {
+            const id = document.getElementById('deleteId').value;
+            if (!id) return alert('Please enter Todo ID');
+            
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+                displayResponse('deleteResponse', data);
+            } catch (error) {
+                displayResponse('deleteResponse', { error: error.message });
+            }
+        }
+    </script>
+</body>
+</html>
